@@ -19,40 +19,67 @@ export function VapiAssistant({ onTranscript, onItineraryUpdate }: VapiAssistant
     const [connected, setConnected] = useState(false);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const vapiRef = useRef<Vapi | null>(null);
+    const [volume, setVolume] = useState(0);
+
+    // Refs to keep latest callbacks without triggering re-effects
+    const onTranscriptRef = useRef(onTranscript);
+    const onItineraryUpdateRef = useRef(onItineraryUpdate);
+
+    useEffect(() => {
+        onTranscriptRef.current = onTranscript;
+        onItineraryUpdateRef.current = onItineraryUpdate;
+    });
 
     useEffect(() => {
         const vapi = new Vapi(VAPI_PUBLIC_KEY);
         vapiRef.current = vapi;
 
+        vapi.on("error", (e) => {
+            console.error("Vapi Error:", e);
+        });
+
         vapi.on("call-start", () => {
+            console.log("Call started");
             setConnecting(false);
             setConnected(true);
         });
 
         vapi.on("call-end", () => {
+            console.log("Call ended");
             setConnected(false);
             setIsSpeaking(false);
+            setVolume(0);
         });
 
         vapi.on("speech-start", () => {
+            console.log("Speech started");
             setIsSpeaking(true);
         });
 
         vapi.on("speech-end", () => {
+            console.log("Speech ended");
             setIsSpeaking(false);
         });
 
+        vapi.on("volume-level", (level) => {
+            // level is usually 0 to 1
+            setVolume(level);
+        });
+
         vapi.on("message", (message) => {
-            if (message.type === "transcript" && message.transcriptType === "final") {
-                onTranscript?.(message.role === "assistant" ? "ai" : "user", message.transcript);
+            // Log all transcripts for debugging
+            if (message.type === "transcript") {
+                console.log(`Transcript (${message.transcriptType}):`, message.transcript);
             }
 
-            // Handle function calls or custom messages that might function as updates
-            // This part depends on how we structure the tool outputs in Vapi
+            if (message.type === "transcript" && message.transcriptType === "final") {
+                onTranscriptRef.current?.(message.role === "assistant" ? "ai" : "user", message.transcript);
+            }
+
             if (message.type === "function-call" && message.functionCall.name === "update_itinerary") {
                 const params = message.functionCall.parameters;
                 if (params && params.itinerary) {
-                    onItineraryUpdate?.(params.itinerary);
+                    onItineraryUpdateRef.current?.(params.itinerary);
                 }
             }
         });
@@ -60,7 +87,7 @@ export function VapiAssistant({ onTranscript, onItineraryUpdate }: VapiAssistant
         return () => {
             vapi.stop();
         };
-    }, [onTranscript]);
+    }, []); // Empty dependency array: only initialize once on mount
 
     const toggleCall = async () => {
         if (connected) {
@@ -77,7 +104,16 @@ export function VapiAssistant({ onTranscript, onItineraryUpdate }: VapiAssistant
     };
 
     return (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+            {connected && (
+                <div className="w-64 h-2 bg-gray-800 rounded-full overflow-hidden border border-white/20">
+                    <div
+                        className="h-full bg-green-500 transition-all duration-100 ease-out"
+                        style={{ width: `${Math.min(volume * 100 * 5, 100)}%` }} // Amplify volume for visibility
+                    />
+                </div>
+            )}
+
             <div className="bg-black/80 backdrop-blur-md rounded-full p-2 pr-6 flex items-center gap-4 shadow-xl border border-white/10 ring-1 ring-white/20">
                 <button
                     onClick={toggleCall}
@@ -106,7 +142,7 @@ export function VapiAssistant({ onTranscript, onItineraryUpdate }: VapiAssistant
                     {connected && (
                         <span className="text-xs text-zinc-400 flex items-center gap-1">
                             {isSpeaking ? <Volume2 className="w-3 h-3 text-green-400 animate-pulse" /> : null}
-                            {isSpeaking ? "Kabir is speaking" : "Kabir is ready"}
+                            {isSpeaking ? "Kabir is speaking" : "Kabir is listening..."}
                         </span>
                     )}
                 </div>
