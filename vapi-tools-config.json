@@ -1,0 +1,110 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_destination_info",
+      "description": "Get travel information about Goa, including history, culture, specific areas, safety, etc. Use this to answer user questions or provide context.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "The specific topic or question to search for (e.g., 'beaches in North Goa', 'history of Panjim', 'safety tips')."
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    "server": {
+      "url": "https://<YOUR_VERCEL_URL>/api/tools"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_places",
+      "description": "Find specific places like restaurants, hotels, beaches, museums, etc. in Goa using OpenStreetMap data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The category of place to find (e.g., 'Italian restaurant', 'beach', 'museum', 'market')."
+          },
+          "location": {
+            "type": "string",
+            "description": "Optional specific area in Goa (e.g., 'Panjim', 'Calangute'). Defaults to general Goa search."
+          }
+        },
+        "required": ["category"]
+      }
+    },
+    "server": {
+      "url": "https://<YOUR_VERCEL_URL>/api/tools"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_itinerary",
+      "description": "Update the visual itinerary displayed to the user. Call this whenever the plan changes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "itinerary": {
+            "type": "array",
+            "description": "List of day plans.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": { "type": "number" },
+                "summary": { "type": "string" },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": { "type": "string" },
+                      "activity": { "type": "string" },
+                      "description": { "type": "string" },
+                      "type": { "type": "string", "enum": ["activity", "food", "relax", "travel"] },
+                       "location": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["itinerary"]
+      }
+    },
+    "server": {
+       "url": "https://<YOUR_VERCEL_URL>/api/tools"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_itinerary_email",
+      "description": "Send the generated itinerary to the user via email using Zapier.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The user's email address."
+          },
+          "itinerary_text": {
+             "type": "string",
+             "description": "The formatted text version of the itinerary."
+          }
+        },
+        "required": ["email", "itinerary_text"]
+      }
+    },
+     "server": {
+       "url": "https://hooks.zapier.com/hooks/catch/..." 
+    }
+  }
+]
