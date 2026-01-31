@@ -78,7 +78,10 @@ export default function Home() {
         {/* Right Col: Interaction (Chat or Voice Transcript) */}
         <div className="lg:col-span-1 h-[600px] sticky top-24">
           {mode === 'text' ? (
-            <ChatInterface onItineraryUpdate={handleItineraryUpdate} />
+            <ChatInterface
+              onItineraryUpdate={handleItineraryUpdate}
+              itinerary={itinerary}
+            />
           ) : (
             <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 h-full flex flex-col shadow-sm">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-4 flex items-center gap-2">

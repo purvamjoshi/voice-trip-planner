@@ -11,9 +11,10 @@ interface Message {
 
 interface ChatInterfaceProps {
     onItineraryUpdate: (data: any) => void;
+    itinerary: any; // Add generic itinerary prop
 }
 
-export function ChatInterface({ onItineraryUpdate }: ChatInterfaceProps) {
+export function ChatInterface({ onItineraryUpdate, itinerary }: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
@@ -37,9 +38,10 @@ export function ChatInterface({ onItineraryUpdate }: ChatInterfaceProps) {
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                // Send last 6 messages for context window management
+                // Send last 6 messages + Current Itinerary for context preservation
                 body: JSON.stringify({
-                    messages: [...messages, userMsg].slice(-6)
+                    messages: [...messages, userMsg].slice(-6),
+                    itinerary: itinerary // Send current state
                 })
             });
 
