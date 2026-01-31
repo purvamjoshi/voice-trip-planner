@@ -2,10 +2,6 @@ import { NextResponse } from 'next/server';
 import Groq from 'groq-sdk';
 import { TOOLS_DEFINITION, executeTool } from '@/lib/tools';
 
-const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY
-});
-
 // System prompt specific for Chat Mode (simulating Kabir)
 const SYSTEM_PROMPT = `
 You are Kabir, a local expert travel planner for Goa.
@@ -33,6 +29,10 @@ Kabir: "Baga is great! I've added it to your plan."
 
 export async function POST(req: Request) {
     try {
+        const groq = new Groq({
+            apiKey: process.env.GROQ_API_KEY
+        });
+
         const { messages, itinerary } = await req.json();
 
         // Create Context Message
